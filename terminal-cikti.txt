@@ -1,0 +1,60 @@
+Yönerge hazır: vtys/WINDOWS_SIRADAKI_ADIMLAR.md
+
+296 satır, commit 9624f58, repo temiz. Silme denemesini bıraktım. İçindeki tüm beklenen sayıları veriden hesaplayıp doğruladım.
+
+Akış (tek sıra, karışıklık yok)
+
+1. Bağlan — SSMS → Sunucu adı localhost\SQLEXPRESS, Kimlik Doğrulama Windows Kimlik Doğrulaması, Seçenekler >> → Sunucu sertifikasına güven işaretli → Bağlan.
+
+2. Sıfırla — Ctrl+O ile aç, F5, İletiler'de kırmızı hata olmasın:
+
+01_veritabani_ve_tablolar.sql
+02_ornek_kayitlar.sql
+03_sorgular.sql
+04_gorunumler.sql
+05_sakli_yordamlar.sql
+06_tetikleyiciler.sql
+
+01 veritabanını düşürüp yeniden kurar; AG061_Diyagram da silinir ama 02_diyagram.png zaten alındı, yeniden oluşturmanız gerekmiyor.
+
+3. Sayıları doğrula — Ctrl+N, yönerge §3'teki sorguyu F5. Sonuç tam olarak: Musteri 6, Hizmet 5, Durum 5, Siparis 6, SiparisDetay 8, DurumGecmisi 10. Tutmadan 4. adıma geçmeyin.
+
+4. Yeniden alınacak 6 — Windows + Shift + S → kaydet:
+
+Dosya	Nerede	Beklenen
+durum-tablosu.png	AG061_Durum → İlk 1000 Satırı Seç	5 satır
+siparis.png	AG061_Siparis → aynı	6 satır
+siparisdetay.png	AG061_SiparisDetay → aynı	8 satır
+AG061_vw_SiparisOzet.png	SELECT * FROM AG061_vw_SiparisOzet;	6 satır
+AG061_vw_BekleyenSiparisler.png	aynı şekilde	4 satır
+AG061_vw_HizmetRaporu.png	aynı şekilde	400 / 270 / 350 / 150 / 210
+
+5. Sorgular (5) — 03_sorgular.sql'i aç, her sorguyu fareyle seçip F5:
+
+Dosya	Beklenen
+sorgu1.png	4 satır
+sorgu2.png	2 satır (Yorgan Yıkama 150,00; Kuru Temizleme 90,00)
+sorgu3.png	5 satır
+sorgu4.png	1 satır (Emre Yıldız)
+sorgu5.png	3 satır
+
+6. 07_test.sql (5) — bölüm bölüm seçip F5:
+
+Dosya	Komut
+AG061_sp_TumSiparisler.png	EXEC AG061_sp_TumSiparisler;
+AG061_sp_MusteriSiparisleri.png	EXEC AG061_sp_MusteriSiparisleri N'05321112233';
+AG061_sp_DurumGuncelle.png	EXEC AG061_sp_DurumGuncelle 3, 3;
+AG061_trg_DurumGecmisiKaydet.png	SELECT * FROM AG061_DurumGecmisi WHERE AG061_SiparisId = 3;
+AG061_trg_SiparisSilmeKontrol.png	DELETE FROM AG061_Siparis WHERE AG061_SiparisId = 2; → kırmızı Msg 50000 ... Teslim edilmemiş sipariş silinemez!
+
+Son blok (DELETE ... = 6 + SELECT * FROM AG061_Siparis;) görüntü gerektirmiyor.
+
+7. Kontrol — (Get-ChildItem vtys\rapor\ekran\*.png).Count → 24. Eksik varsa yönerge §7'deki PowerShell betiği adını söyler.
+
+8. Teslim — git add vtys/rapor/ekran && git commit -m "VTYS2 ekran goruntuleri tamam" && git push, ya da klasörü zip'leyin.
+
+Notlar
+
+• resimler klasörü salt-okunur bağlı olduğu için kullanılan 9 dosya silinemedi ve yönerge oraya kopyalanamadı; repo'daki dosyayı Windows'ta açabilirsiniz. Silmek isterseniz o 9 dosyayı elle silmeniz yeterli.
+• Geçersiz 7 dosyayı (durum-tablosu, siparis, siparisdetay, tablo çıktıları, AG061_vw_*) silmedim; yeni görüntüler aynı adla kaydedilince üzerine yazılacak.
+• İsterseniz bu yönergeyi telefonunuzdan da açabileceğiniz bir web sayfası olarak yayımlayabilirim; tek satır söylemeniz yeterli.
